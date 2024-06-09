@@ -2,9 +2,9 @@
 Buildroot based Raspberry Pi 3 / RPI3 example for OP-TEE
 
 ## Version
-Based on buildroot 2023.11, last updated 2024.01.07
+Based on buildroot 2024.02.2, last updated 2024.06.09
 
-TF: v2.7, OP-TEE: 4.0.0
+TF: v2.10, OP-TEE: 4.0.0
 
 Need to use u-boot 2021.07 due to FIT signature verification issues found in 2022.04
 Need to use kernel 967d45b29ca2902f031b867809d72e3b3d623e7a (5.10.1-v8, from 2021.07) due to SD-Card driver issues
@@ -77,6 +77,13 @@ sudo dd if=images/sdcard.img of=/dev/sdX bs=1M conv=fdatasync status=progress
 ```
 sudo picocom -b 115200 /dev/ttyUSB0
 ```
+
+## Tag release
+```
+git tag -a V1.5.0 -m "update to buildroot 2024.02.2, TF v2.10, OP_TEE 4.0.0"
+git push --tags
+```
+
 ## Signed FIT images
 
 ### Create RSA 4096 key set
