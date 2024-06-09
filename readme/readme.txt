@@ -1,3 +1,22 @@
+2024.06.09
+----------
+Update to buildroot 2024.02.2
+TF-A: v2.10
+OP-TEE: 4.0.0
+
+Need to use u-boot 2021.07 due to FIT signature verification issues found in 2022.04
+Need to use kernel 967d45b29ca2902f031b867809d72e3b3d623e7a (5.10.1-v8, from 2021.07) due to SD-Card driver issues
+
+Update buildroot 2024.02.2
+--------------------------
+cd /work/buildroot-rpi-optee/
+git submodule update --recursive --remote
+cd buildroot
+git tag --list | grep 2024
+git checkout 2024.02.2
+cd ..
+git  commit -m "update to 2024.02.2" buildroot
+
 2024.01.07
 ----------
 Update to buildroot 2023.11

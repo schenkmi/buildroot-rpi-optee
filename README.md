@@ -69,6 +69,7 @@ make -C ../buildroot O="$(pwd)" BR2_EXTERNAL="../buildroot-external" sdk
 ## Flashing
 Please change /dev/sdX with the correct mounting point of your sd card.
 ```
+sudo umount /dev/sdX?*
 sudo dd if=images/sdcard.img of=/dev/sdX bs=1M conv=fdatasync status=progress
 ```
 
@@ -119,12 +120,17 @@ xtest
 
 ## Tips & Tricks
 
+## Add GIT ssh remote
+```
+git remote add ssh git@github.com:schenkmi/buildroot-rpi-optee.git
+```
+
 ### Re-build u-boot
 To re-build u-boot we need to build u-boot and arm-trusted-firmware
 ```
 cd out
 rm -rf build/uboot-2021.07/
-rm -rf build/arm-trusted-firmware-v2.7/
+rm -rf build/arm-trusted-firmware-v2.10/
 make
 ```
 
