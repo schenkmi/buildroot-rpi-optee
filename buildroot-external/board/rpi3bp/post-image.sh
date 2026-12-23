@@ -21,6 +21,7 @@ for i in "${BINARIES_DIR}"/*.dtb "${BINARIES_DIR}"/rpi-firmware/*; do
 done
 FILES+=( "u-boot.bin" )
 [ -e "${BINARIES_DIR}/boot.scr" ] && FILES+=( "boot.scr" )
+[ -e "${BINARIES_DIR}/fitImage" ] && FILES+=( "fitImage" )
 
 # TF-A variant: BL1 + FIP (BL2, BL31, OP-TEE, U-Boot) in one armstub8.bin.
 # The TF-A rpi3 port can only map 2 MiB for BL1 + FIP at the bottom of RAM.

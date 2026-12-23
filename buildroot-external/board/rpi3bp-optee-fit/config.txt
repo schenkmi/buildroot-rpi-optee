@@ -1,0 +1,20 @@
+# GPU firmware configuration for TF-A + OP-TEE + U-Boot with a signed FIT.
+# Same layout as board/rpi3bp-optee/config.txt, see there for the background.
+
+start_file=start.elf
+fixup_file=fixup.dat
+arm_64bit=1
+
+# TF-A BL1 + FIP (BL2, BL31, OP-TEE, U-Boot with the public key).
+armstub=armstub8.bin
+
+# Placeholder made by post-image.sh from armstub8.bin. NEVER use another file.
+kernel=dummy-kernel.bin
+kernel_address=0x02000000
+
+# Must match RPI3_PRELOADED_DTB_BASE. TF-A needs this DTB; neither U-Boot nor
+# Linux take their device tree from it in this variant.
+device_tree_address=0x05600000
+
+enable_uart=1
+# uart_2ndstage=1

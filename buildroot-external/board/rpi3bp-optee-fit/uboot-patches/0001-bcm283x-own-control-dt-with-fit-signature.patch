@@ -1,0 +1,18 @@
+rpi: allow U-Boot's own control device tree when FIT signatures are used
+
+The public key that FIT images are checked against must live in a device
+tree that is part of u-boot.bin, not in one loaded from the SD card.
+---
+diff --git a/arch/arm/Kconfig b/arch/arm/Kconfig
+index 1b474a34..9cf61848 100644
+--- a/arch/arm/Kconfig
++++ b/arch/arm/Kconfig
+@@ -693,7 +693,7 @@ config ARCH_BCM283X
+ 	select SERIAL_SEARCH_ALL
+ 	imply CMD_DM
+ 	imply FAT_WRITE
+-	imply OF_HAS_PRIOR_STAGE
++	imply OF_HAS_PRIOR_STAGE if !FIT_SIGNATURE
+ 
+ config ARCH_BCMSTB
+ 	bool "Broadcom BCM7XXX family"

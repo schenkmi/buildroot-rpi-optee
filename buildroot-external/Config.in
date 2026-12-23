@@ -1,2 +1,17 @@
 # Add package Config.in includes here, e.g.:
 # source "$BR2_EXTERNAL_RPI3_UBOOT_PATH/package/foo/Config.in"
+
+config BR2_RPI3_FIT_SIGNING
+	bool "Sign the kernel as a FIT image and put the public key into U-Boot"
+	depends on BR2_TARGET_UBOOT
+
+if BR2_RPI3_FIT_SIGNING
+
+config BR2_RPI3_FIT_KEY_DIR
+	string "Directory with fit.key and fit.crt"
+	default "$(BR2_EXTERNAL_RPI3_UBOOT_PATH)/../keys"
+	help
+	  Create the keys with board/rpi3bp-optee-fit/gen-key.sh. Keep
+	  the private key out of version control.
+
+endif
