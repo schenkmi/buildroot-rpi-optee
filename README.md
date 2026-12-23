@@ -154,7 +154,7 @@ OP-TEE enabled once the fixes above were in.
 ### Rebuild U-Boot and TF-A if you change the configuration:
 
 ```sh
-cd /work/buildroot-u-boot-rpi
+cd /work/buildroot-rpi-optee
 make -C buildroot \
      O=$PWD/buildroot-output-rpi3-optee \
      BR2_EXTERNAL=$PWD/buildroot-external \
@@ -165,7 +165,7 @@ make -C buildroot O=$PWD/buildroot-output-rpi3-optee 2>&1 | tee $PWD/buildroot-o
 
 ### Clean
 ```sh
-cd /work/buildroot-u-boot-rpi
+cd /work/buildroot-rpi-optee
 make -C buildroot O=$PWD/buildroot-output-rpi3-optee  clean
 ```
 
@@ -173,7 +173,7 @@ make -C buildroot O=$PWD/buildroot-output-rpi3-optee  clean
 
 ### Add Buildroot 2026.11 as submodule
 ```sh
-cd /work/buildroot-u-boot-rpi
+cd /work/buildroot-rpi-optee
 git submodule add https://github.com/buildroot/buildroot.git buildroot
 cd buildroot
 git checkout 2026.11
@@ -196,7 +196,7 @@ git commit -m "Update Buildroot submodule to 2026.11" buildroot
 
 ## Flash SD card
 ```sh
-cd /work/buildroot-u-boot-rpi
+cd /work/buildroot-rpi-optee
 sudo umount /dev/sdX?*
 sudo dd if=buildroot-output-rpi3-optee/images/sdcard.img of=/dev/sdX bs=1M conv=fdatasync status=progress
 ```
@@ -215,7 +215,7 @@ git commit --amend --reset-author --no-edit
 
 ### Build the Docker image
 ```sh
-cd /work/buildroot-u-boot-rpi
+cd /work/buildroot-rpi-optee
 docker build -t buildroot-dev:latest .
 ```
 ### Start the development container
