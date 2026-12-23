@@ -1,0 +1,33 @@
+# Raspberry Pi 3 B+ GPU firmware configuration for TF-A + OP-TEE + U-Boot.
+#
+# Boot flow: GPU firmware -> armstub8.bin (TF-A BL1, then FIP with BL2, BL31,
+# BL32 = OP-TEE, BL33 = U-Boot) -> U-Boot -> Linux.
+
+start_file=start.elf
+fixup_file=fixup.dat
+
+arm_64bit=1
+
+# TF-A (BL1 + FIP) replaces the default firmware stub, loaded at address 0.
+armstub=armstub8.bin
+
+# The GPU still wants a "kernel" to load, but everything real is inside the FIP.
+# The firmware copies this file to 0x80000, on top of the FIP, even though
+# kernel_address is set (seen on a 3B+). dummy-kernel.bin is therefore a copy
+# of the armstub8.bin bytes at that address (made by post-image.sh).
+# NEVER put u-boot.bin or any other file here.
+kernel=dummy-kernel.bin
+kernel_address=0x02000000
+
+# DTB for the next stage. Must match RPI3_PRELOADED_DTB_BASE in the TF-A build
+# (see ADDITIONAL_VARIABLES in rpi3bp_optee_defconfig). It is placed above the
+# area U-Boot uses to load the kernel Image so it is not overwritten.
+device_tree_address=0x05600000
+
+# Mini UART on GPIO14/15 (also locks core_freq so the baud rate stays stable).
+enable_uart=1
+
+# Debugging aids (uncomment as needed):
+# uart_2ndstage=1      # GPU firmware boot log on the UART
+# core_freq=250        # fix the clock the mini UART baud rate derives from
+# core_freq_min=250

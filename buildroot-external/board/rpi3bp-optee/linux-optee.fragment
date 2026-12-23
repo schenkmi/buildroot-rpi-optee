@@ -1,0 +1,4 @@
+# OP-TEE driver and PSCI (SMP bring-up through TF-A).
+CONFIG_ARM_PSCI_FW=y
+CONFIG_TEE=y
+CONFIG_OPTEE=y
