@@ -171,6 +171,7 @@ make -C buildroot O=$PWD/buildroot-output-rpi3-optee  clean
 
 ## Git submodule
 
+### Add Buildroot 2026.11 as submodule
 ```sh
 cd /work/buildroot-u-boot-rpi
 git submodule add https://github.com/buildroot/buildroot.git buildroot
@@ -184,12 +185,31 @@ git add .gitmodules external/buildroot
 git commit -m "Add Buildroot 2026.11 as submodule"
 ```
 
+### Update Buildroot submodule to a newer version
+```sh
+cd /work/buildroot-rpi-optee/buildroot
+git fetch origin --tag
+git checkout 2026.11
+cd ..
+git commit -m "Update Buildroot submodule to 2026.11" buildroot
+```
+
 ## Flash SD card
 ```sh
 cd /work/buildroot-u-boot-rpi
 sudo umount /dev/sdX?*
 sudo dd if=buildroot-output-rpi3-optee/images/sdcard.img of=/dev/sdX bs=1M conv=fdatasync status=progress
 ```
+
+## Change git commit author
+```sh
+git config user.name "Michael Schenk"
+git config user.email "michaelschenk72@gmail.com"
+```
+```sh
+git commit --amend --reset-author --no-edit
+```
+
 
 ## Docker
 
