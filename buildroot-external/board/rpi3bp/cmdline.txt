@@ -1,0 +1,1 @@
+console=ttyS1,115200 root=PARTUUID=52503342-02 rootfstype=ext4 rootwait

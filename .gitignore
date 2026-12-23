@@ -1,27 +1,5 @@
-.*
-*.o
-*.o.*
-*.a
-*.s
-*.ko
-*.so
-*.so.dbg
-*.mod.c
-*.i
-*.lst
-*.symtypes
-*.order
-modules.builtin
-*.elf
-*.d
+buildroot-output-rpi3/
+buildroot-output-rpi3-optee/
+buildroot-output-rpi3-uboot/
+.idea/
 
-#
-# git files that we don't want to ignore even it they are dot-files
-#
-!.gitignore
-!.gitkeep
-
-*.orig
-*~
-
-out/

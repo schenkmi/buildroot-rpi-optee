@@ -1,0 +1,12 @@
+# Raspberry Pi 3 B+ GPU firmware configuration: boot U-Boot in 64-bit mode.
+# https://www.raspberrypi.com/documentation/computers/config_txt.html
+
+start_file=start.elf
+fixup_file=fixup.dat
+
+kernel=u-boot.bin
+arm_64bit=1
+
+# Mini UART (ttyS1) on GPIO14/15 as serial console; this also locks core_freq
+# so the UART baud rate stays stable.
+enable_uart=1

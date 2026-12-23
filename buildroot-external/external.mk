@@ -1,1 +1,1 @@
-include $(sort $(wildcard $(BR2_EXTERNAL_RPI_OPTEE_PATH)/package/*/*.mk))
+include $(sort $(wildcard $(BR2_EXTERNAL_RPI3_UBOOT_PATH)/package/*/*.mk))

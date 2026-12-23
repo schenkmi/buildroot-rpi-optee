@@ -1,0 +1,245 @@
+diff --git a/arch/arm/cpu/armv8/exceptions.S b/arch/arm/cpu/armv8/exceptions.S
+index 504d5667..3bbcbe5a 100644
+--- a/arch/arm/cpu/armv8/exceptions.S
++++ b/arch/arm/cpu/armv8/exceptions.S
+@@ -36,6 +36,7 @@
+ 	.globl	vectors
+ vectors:
+ 	.align	7		/* Current EL Synchronous Thread */
++	b	dbg_exception		/* DEBUG ONLY */
+ 	stp	x29, x30, [sp, #-16]!
+ 	bl	_exception_entry
+ 	bl	do_bad_sync
+@@ -63,6 +64,7 @@ _exception_entry:
+ 	b	_save_el_regs			/* jump to the second part */
+ 
+ 	.align	7		/* Current EL IRQ Thread */
++	b	dbg_exception		/* DEBUG ONLY */
+ 	stp	x29, x30, [sp, #-16]!
+ 	bl	_exception_entry
+ 	bl	do_bad_irq
+@@ -93,6 +95,7 @@ _save_el_regs:
+ 	ret
+ 
+ 	.align	7		/* Current EL FIQ Thread */
++	b	dbg_exception		/* DEBUG ONLY */
+ 	stp	x29, x30, [sp, #-16]!
+ 	bl	_exception_entry
+ 	bl	do_bad_fiq
+@@ -112,6 +115,7 @@ exception_exit:
+ 	b	_restore_regs		/* jump to the second part */
+ 
+ 	.align	7		/* Current EL Error Thread */
++	b	dbg_exception		/* DEBUG ONLY */
+ 	stp	x29, x30, [sp, #-16]!
+ 	bl	_exception_entry
+ 	bl	do_bad_error
+@@ -141,25 +145,54 @@ _restore_regs:
+ 	eret
+ 
+ 	.align	7		 /* Current EL (SP_ELx) Synchronous Handler */
++	b	dbg_exception		/* DEBUG ONLY */
+ 	stp	x29, x30, [sp, #-16]!
+ 	bl	_exception_entry
+ 	bl	do_sync
+ 	b	exception_exit
+ 
+ 	.align	7		 /* Current EL (SP_ELx) IRQ Handler */
++	b	dbg_exception		/* DEBUG ONLY */
+ 	stp	x29, x30, [sp, #-16]!
+ 	bl	_exception_entry
+ 	bl	do_irq
+ 	b	exception_exit
+ 
+ 	.align	7		 /* Current EL (SP_ELx) FIQ Handler */
++	b	dbg_exception		/* DEBUG ONLY */
+ 	stp	x29, x30, [sp, #-16]!
+ 	bl	_exception_entry
+ 	bl	do_fiq
+ 	b	exception_exit
+ 
+ 	.align	7		 /* Current EL (SP_ELx) Error Handler */
++	b	dbg_exception		/* DEBUG ONLY */
+ 	stp	x29, x30, [sp, #-16]!
+ 	bl	_exception_entry
+ 	bl	do_error
+ 	b	exception_exit
++
++/* DEBUG ONLY: "!<esr> <elr> <far>" on the mini UART, no stack needed (EL2) */
++dbg_exception:
++	dbg_putc 0x21			/* '!' */
++	mrs	x10, esr_el2
++	dbg_hex	x10
++	dbg_putc 0x20
++	mrs	x10, elr_el2
++	dbg_hex	x10
++	dbg_putc 0x20
++	mrs	x10, far_el2
++	dbg_hex	x10
++	dbg_putc 0x20
++	dbg_hex	x30			/* link register: who called */
++	dbg_putc 0x20
++	mrs	x11, elr_el2
++	ldr	w10, [x11]		/* instruction actually in RAM at ELR */
++	dbg_hex	x10
++	dbg_putc 0x20
++	dbg_hex	x0
++	dbg_putc 0x20
++	ldr	x10, [x18, #GD_RELOCADDR]	/* where U-Boot moved to */
++	dbg_hex	x10
++1:	wfe
++	b	1b
+diff --git a/arch/arm/cpu/armv8/start.S b/arch/arm/cpu/armv8/start.S
+index 40c342e9..282bbe5f 100644
+--- a/arch/arm/cpu/armv8/start.S
++++ b/arch/arm/cpu/armv8/start.S
+@@ -57,6 +57,7 @@ reset:
+ 	b	save_boot_params
+ .globl	save_boot_params_ret
+ save_boot_params_ret:
++	dbg_putc 0x41		/* 'A' */
+ 
+ #if CONFIG_POSITION_INDEPENDENT && !defined(CONFIG_XPL_BUILD)
+ 	/* Verify that we're 4K aligned.  */
+@@ -172,6 +173,7 @@ pie_fixup_done:
+ 	 */
+ 
+ 	/* Processor specific initialization */
++	dbg_putc 0x42		/* 'B' */
+ 	bl	lowlevel_init
+ 
+ #if defined(CONFIG_ARMV8_SPIN_TABLE) && !defined(CONFIG_XPL_BUILD)
+@@ -204,6 +206,7 @@ slave_cpu:
+ 	br	x0			/* branch to the given address */
+ #endif /* CONFIG_ARMV8_MULTIENTRY */
+ master_cpu:
++	dbg_putc 0x43		/* 'C' */
+ 	msr	SPSel, #1		/* make sure we use SP_ELx */
+ 	bl	_main
+ 
+diff --git a/arch/arm/include/asm/macro.h b/arch/arm/include/asm/macro.h
+index 1a1edc98..69183b5d 100644
+--- a/arch/arm/include/asm/macro.h
++++ b/arch/arm/include/asm/macro.h
+@@ -341,6 +341,40 @@ lr	.req	x30
+ .endm
+ #endif
+ 
++/*
++ * DEBUG ONLY: print one character on the BCM283x mini UART (0x3f215040).
++ * Uses x16/x17 only and does not change the flags.
++ */
++.macro	dbg_putc, ch
++	movz	x16, #0x5040
++	movk	x16, #0x3f21, lsl #16
++.Ldbg_putc_\@:
++	ldr	w17, [x16, #0x14]
++	tbz	w17, #5, .Ldbg_putc_\@
++	mov	w17, #\ch
++	str	w17, [x16]
++.endm
++
++/* DEBUG ONLY: print \reg as 16 hex digits. Uses x12-x17, changes flags. */
++.macro	dbg_hex, reg
++	movz	x16, #0x5040
++	movk	x16, #0x3f21, lsl #16
++	mov	x12, #60
++.Ldbg_digit_\@:
++	lsr	x13, \reg, x12
++	and	x13, x13, #0xf
++	cmp	x13, #10
++	add	x14, x13, #0x30		/* '0'..'9' */
++	add	x15, x13, #0x57		/* 'a'..'f' */
++	csel	x14, x14, x15, lo
++.Ldbg_wait_\@:
++	ldr	w17, [x16, #0x14]
++	tbz	w17, #5, .Ldbg_wait_\@
++	str	w14, [x16]
++	subs	x12, x12, #4
++	b.ge	.Ldbg_digit_\@
++.endm
++
+ #endif /* CONFIG_ARM64 */
+ 
+ #endif /* __ASSEMBLY__ */
+diff --git a/arch/arm/lib/crt0_64.S b/arch/arm/lib/crt0_64.S
+index 3e7627aa..e2087ad8 100644
+--- a/arch/arm/lib/crt0_64.S
++++ b/arch/arm/lib/crt0_64.S
+@@ -84,18 +84,24 @@ ENTRY(_main)
+ #endif
+ 	bic	sp, x0, #0xf	/* 16-byte alignment for ABI compliance */
+ 	mov	x0, sp
++	dbg_putc 0x31		/* '1' */
++	dbg_hex	x0		/* initial SP */
+ 	bl	board_init_f_alloc_reserve
+ 	mov	sp, x0
+ 	/* set up gd here, outside any C code */
+ 	mov	x18, x0
++	dbg_putc 0x32		/* '2' */
++	dbg_hex	x18		/* gd */
+ 	bl	board_init_f_init_reserve
+ 
+ #if defined(CONFIG_DEBUG_UART) && CONFIG_IS_ENABLED(SERIAL)
+ 	bl	debug_uart_init
+ #endif
+ 
++	dbg_putc 0x44		/* 'D' */
+ 	mov	x0, #0
+ 	bl	board_init_f
++	dbg_putc 0x45		/* 'E' */
+ 
+ #if !defined(CONFIG_XPL_BUILD)
+ /*
+@@ -132,6 +138,7 @@ ENTRY(_main)
+ 	b	relocate_code
+ 
+ relocation_return:
++	dbg_putc 0x46		/* 'F' */
+ 
+ /*
+  * Set up final (full) environment
+@@ -170,6 +177,7 @@ clear_loop:
+ 	/* call board_init_r(gd_t *id, ulong dest_addr) */
+ 	mov	x0, x18				/* gd_t */
+ 	ldr	x1, [x18, #GD_RELOCADDR]	/* dest_addr */
++	dbg_putc 0x47		/* 'G' */
+ 	b	board_init_r			/* PC relative jump */
+ 
+ 	/* NOTREACHED - board_init_r() does not return */
+diff --git a/include/initcall.h b/include/initcall.h
+index 220a55ad..84e39892 100644
+--- a/include/initcall.h
++++ b/include/initcall.h
+@@ -12,9 +12,23 @@
+ 
+ _Static_assert(EVT_COUNT < 256, "Can only support 256 event types with 8 bits");
+ 
++/* DEBUG ONLY: raw mini UART output, usable before the console exists */
++static inline void dbg_early_puts(const char *s)
++{
++	volatile unsigned int *u = (volatile unsigned int *)0x3f215040UL;
++
++	while (*s) {
++		while (!(u[5] & 0x20))
++			;
++		u[0] = *s++;
++	}
++}
++
+ #define INITCALL(_call) \
+ 	do { \
++		dbg_early_puts("\r\n" #_call); \
+ 		if (_call()) { \
++			dbg_early_puts(" FAILED"); \
+ 			printf("%s(): initcall %s() failed\n", __func__, \
+ 			       #_call); \
+ 			hang(); \
+@@ -23,6 +37,7 @@ _Static_assert(EVT_COUNT < 256, "Can only support 256 event types with 8 bits");
+ 
+ #define INITCALL_EVT(_evt) \
+ 	do { \
++		dbg_early_puts("\r\nevt " #_evt); \
+ 		if (event_notify_null(_evt)) { \
+ 			printf("%s(): event %d/%s failed\n", __func__, _evt, \
+ 			       event_type_name(_evt)) ; \
