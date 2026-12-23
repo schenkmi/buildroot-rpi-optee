@@ -36,6 +36,13 @@ make -C buildroot O=$PWD/buildroot-output-rpi3-optee
 For the baseline use `rpi3bp_uboot_defconfig` and another output directory.
 Write `<output>/images/sdcard.img` to the SD card.
 
+### Build SDK
+
+```sh
+cd /work/buildroot-u-boot-rpi
+make -C buildroot O=$PWD/buildroot-output-rpi3-optee sdk
+```
+
 ## Layout
 
     external.desc / external.mk / Config.in
