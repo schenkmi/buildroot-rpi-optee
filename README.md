@@ -244,4 +244,12 @@ docker rm buildroot-dev
 docker rmi buildroot-dev:latest
 ``` 
 
+## Misc
+
+### Tag a release
+```sh
+git tag -a V2.0.0 -m "update to buildroot 2026.11, TF v2.12, OP_TEE 4.9.0, U-Boot 2026.10 and Kernel 7.3.x"
+git push --tags
+```sh
+
 
