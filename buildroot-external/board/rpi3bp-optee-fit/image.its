@@ -1,0 +1,48 @@
+/dts-v1/;
+
+/ {
+	description = "Linux for Raspberry Pi 3 B+ (TF-A + OP-TEE)";
+	#address-cells = <1>;
+
+	images {
+		kernel {
+			description = "Linux kernel";
+			data = /incbin/("Image.gz");
+			type = "kernel";
+			arch = "arm64";
+			os = "linux";
+			compression = "gzip";
+			load = <0x00200000>;
+			entry = <0x00200000>;
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt {
+			description = "Device tree";
+			data = /incbin/("kernel.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+	};
+
+	configurations {
+		default = "conf";
+
+		conf {
+			description = "Signed boot configuration";
+			kernel = "kernel";
+			fdt = "fdt";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "fit";
+				sign-images = "kernel", "fdt";
+			};
+		};
+	};
+};

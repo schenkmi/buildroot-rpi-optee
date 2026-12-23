@@ -23,6 +23,9 @@ Two configurations:
 to both worlds. Use it to develop and test the OP-TEE stack, not to protect
 secrets.
 
+A third configuration, `rpi3bp_optee_fit_defconfig`, adds FIT signature
+verification, see [board/rpi3bp-optee-fit/README.md](board/rpi3bp-optee-fit/README.md).
+
 ## Build
 
 With `buildroot/` and `buildroot-external/` side by side:
